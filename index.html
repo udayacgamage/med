@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Great+Vibes&display=swap" rel="stylesheet" />
+<style>
+  :root { --rose: #ffb3cf; --ink: #fff5f8; --soft: rgba(255, 228, 238, .74); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #07020b; color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(255, 92, 147, .35); }
+  #webgl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(4, 1, 8, .85) 100%);
+  }
+  main { position: relative; z-index: 2; }
+
+  section { min-height: 100vh; display: flex; align-items: center; padding: 12vh 9vw; }
+  .left { justify-content: flex-start; }
+  .right { justify-content: flex-end; }
+  .center { justify-content: center; text-align: center; }
+  .bottom { align-items: flex-end; padding-bottom: 14vh; }
+
+  .line {
+    max-width: 440px; opacity: 0; transform: translateY(24px); filter: blur(6px);
+    transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.19, 1, .22, 1), filter 1.4s ease;
+  }
+  section.in .line { opacity: 1; transform: none; filter: none; }
+
+  h1, h2 { font-weight: 500; line-height: 1.08; letter-spacing: -.01em; text-shadow: 0 4px 40px rgba(0, 0, 0, .75); }
+  h1 { font-size: clamp(40px, 6vw, 84px); max-width: 13ch; margin: 0 auto; }
+  h2 { font-size: clamp(34px, 4.4vw, 60px); }
+  h1 i, h2 i { color: var(--rose); }
+  .note {
+    font-family: 'Caveat', cursive; font-size: clamp(24px, 2.2vw, 32px);
+    color: var(--rose); margin-top: 10px; text-shadow: 0 2px 20px rgba(0, 0, 0, .85);
+  }
+
+  .hero { flex-direction: column; justify-content: space-between; padding-top: 14vh; padding-bottom: 7vh; }
+  .hero .note { margin: 0 0 8px; }
+  .hint { font-family: 'Caveat', cursive; font-size: 22px; color: var(--soft); opacity: 0; transition: opacity 2s 1.4s; }
+  section.in .hint { opacity: .75; }
+  .hint span { display: inline-block; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  .btns { display: flex; gap: 18px; justify-content: center; align-items: center; margin-top: 34px; min-height: 64px; }
+  .btn {
+    font-family: 'Caveat', cursive; font-size: 28px; border-radius: 999px;
+    padding: 6px 36px; cursor: pointer; border: 0;
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
+  }
+  #yes { background: #ff5c93; color: #fff; box-shadow: 0 8px 40px rgba(255, 92, 147, .45); }
+  #yes:hover { box-shadow: 0 8px 54px rgba(255, 92, 147, .75); }
+  #no {
+    background: transparent; color: var(--soft); border: 1px solid rgba(255, 200, 220, .3);
+    z-index: 60; transition: left .25s ease, top .25s ease;
+  }
+
+  #success {
+    position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; background: rgba(6, 1, 10, .55);
+    opacity: 0; pointer-events: none; transition: opacity 1.6s ease;
+  }
+  #success.show { opacity: 1; pointer-events: auto; }
+  #success .big { font-family: 'Great Vibes', cursive; font-size: clamp(60px, 9vw, 112px); color: var(--rose); line-height: 1; text-shadow: 0 0 40px rgba(255, 92, 147, .5); }
+  #success p { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.65; color: var(--soft); max-width: 29em; margin: 22px auto 0; text-shadow: 0 2px 20px rgba(0,0,0,.8); }
+  #success .sig { font-family: 'Caveat', cursive; font-size: 32px; color: var(--rose); margin-top: 18px; }
+  #again { background: none; border: 0; color: var(--soft); font-family: 'Caveat', cursive; font-size: 22px; margin-top: 26px; cursor: pointer; opacity: .6; }
+  #again:hover { opacity: 1; }
+
+  #sound {
+    position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid rgba(255, 200, 220, .25); background: rgba(20, 5, 18, .4); color: var(--ink);
+    font-size: 18px; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: .5; transition: all .3s;
+  }
+  #sound:hover { opacity: .85; }
+  #sound.on { opacity: 1; border-color: var(--rose); box-shadow: 0 0 22px rgba(255, 120, 170, .35); }
+
+  #loader {
+    position: fixed; inset: 0; z-index: 100; background: #07020b; display: flex;
+    align-items: center; justify-content: center; transition: opacity 1s ease;
+  }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  #loader span { color: #ff5c93; font-size: 34px; animation: beat 1s ease-in-out infinite; text-shadow: 0 0 24px #ff5c93; }
+  @keyframes beat { 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } 60% { transform: scale(1); } }
+
+  .floatHeart { position: fixed; z-index: 70; pointer-events: none; color: #ff5c93; text-shadow: 0 0 14px rgba(255, 92, 147, .8); }
+
+  @media (max-width: 860px) {
+    section { align-items: flex-end; padding: 10vh 7vw 12vh; }
+    .left, .right { justify-content: center; text-align: center; }
+    .line { margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader"><span>♥</span></div>
+<canvas id="webgl"></canvas>
+<div class="vignette"></div>
+<button id="sound" title="sound">♪</button>
+
+<main>
+  <section class="hero center" data-shape="heart" data-bpm="80" data-bga="#22041a" data-bgb="#0b0217">
+    <div class="line">
+      <p class="note">hey doctor,</p>
+      <h1>i think something's wrong with my <i>heart</i>.</h1>
+    </div>
+    <div class="hint">scroll <span>↓</span></div>
+  </section>
+
+  <section class="right" data-shape="ecg" data-bpm="136" data-bga="#06201a" data-bgb="#120316">
+    <div class="line">
+      <h2>it does <i>this</i></h2>
+      <p class="note">every time you walk in.</p>
+    </div>
+  </section>
+
+  <section class="left" data-shape="dna" data-bpm="96" data-spin="0.55" data-bga="#1c0626" data-bgb="#041626">
+    <div class="line">
+      <h2>everyone shares 99.9% of their DNA.</h2>
+      <p class="note">and somehow there's still only one of you.</p>
+    </div>
+  </section>
+
+  <section class="right" data-shape="capsule" data-bpm="104" data-spin="0.3" data-bga="#26081b" data-bgb="#140806">
+    <div class="line">
+      <h2>your prescription: <i>me</i>.</h2>
+      <p class="note">as often as you need.</p>
+    </div>
+  </section>
+
+  <section class="left" data-shape="rbc" data-bpm="118" data-spin="0.2" data-bga="#27030f" data-bgb="#0c0212">
+    <div class="line">
+      <h2>you're in my blood now.</h2>
+      <p class="note">pretty sure there's no cure for that.</p>
+    </div>
+  </section>
+
+  <section class="center bottom" data-shape="name" data-bpm="128" data-bga="#200722" data-bgb="#160a06">
+    <div class="line">
+      <p class="note">my favourite person.</p>
+    </div>
+  </section>
+
+  <section class="center" data-shape="bigheart" data-bpm="148" data-rings="1" data-bga="#2a051b" data-bgb="#13041c">
+    <div class="line">
+      <h2>so, doctor…</h2>
+      <p class="note">can i stay your patient forever?</p>
+      <div class="btns">
+        <button class="btn" id="yes">yes</button>
+        <button class="btn" id="no">no</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="success">
+  <div>
+    <div class="big">forever then</div>
+    <p>
+      i know med school takes a lot out of you. the long nights, the exams,
+      the days it all feels like too much. i see how hard you work,
+      and i'm so proud of you. i love you.
+    </p>
+    <div class="sig">— <span data-me></span></div>
+    <button id="again">↺ again</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ✏️ names — edit here, or use ?to=HerName&from=YourName */
+const params = new URLSearchParams(location.search);
+const CONFIG = {
+  her: (params.get('to') || 'My Love').trim(),
+  me:  (params.get('from') || 'me').trim()
+};
+document.querySelectorAll('[data-me]').forEach(e => e.textContent = CONFIG.me);
+
+/* ---------- helpers ---------- */
+const isMobile = () => innerWidth < 860;
+const N = isMobile() ? 8000 : 15000;
+const rand = (a, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const C = h => new THREE.Color(h);
+const TAU = Math.PI * 2;
+
+function ecgWave(f) {
+  const g = (c, w) => Math.exp(-(((f - c) / w) ** 2));
+  return 0.13 * g(.1, .03) - 0.15 * g(.205, .01) + 1.05 * g(.23, .012) - 0.32 * g(.258, .01) + 0.24 * g(.45, .045);
+}
+
+/* ---------- shapes ---------- */
+function makeBuffers() { return { P: new Float32Array(N * 3), K: new Float32Array(N * 3), PH: new Float32Array(N) }; }
+function put(b, i, x, y, z, c, ph = 0) {
+  const j = i * 3;
+  b.P[j] = x; b.P[j+1] = y; b.P[j+2] = z;
+  b.K[j] = c.r; b.K[j+1] = c.g; b.K[j+2] = c.b;
+  b.PH[i] = ph;
+}
+function heartF(x, y, z) { const a = x*x + 2.25*y*y + z*z - 1; return a*a*a - x*x*z*z*z - 0.1125*y*y*z*z*z; }
+
+function heartShape(scale = 2.45, beat = .095, halo = false) {
+  const b = makeBuffers();
+  const deep = C('#780028'), ruby = C('#ff2468'), rose = C('#ff9ec7'), gold = C('#ffe29e'), c = new THREE.Color();
+  const bodyCount = N - Math.floor(N * (halo ? 0.12 : 0.04));
+  let i = 0;
+  while (i < bodyCount) {
+    const x = rand(-1.25, 1.25), y = rand(-.8, .8), z = rand(-1.05, 1.3);
+    const f = heartF(x, y, z);
+    if (f > 0) continue;
+    const shell = f > -0.022;
+    if (!shell && Math.random() < 0.89) continue;
+    const ph = Math.min(.99, Math.hypot(x + .45, z - .85, y * .5) / 2.35);
+    const t = (z + 1.05) / 2.35;
+    if (shell) { c.copy(ruby).lerp(rose, Math.pow(t, 1.3) * .6 * Math.random()); if (Math.random() < .02) c.copy(gold); }
+    else c.copy(deep).lerp(ruby, t * .75);
+    put(b, i++, x * scale, z * scale - .15, y * scale, c, ph);
+  }
+  while (i < N) {
+    const r = scale * rand(1.15, 1.7), u = rand(TAU), w = Math.acos(rand(-1, 1));
+    c.copy(rose).lerp(gold, Math.random());
+    put(b, i++, r*Math.sin(w)*Math.cos(u), r*Math.cos(w), r*Math.sin(w)*Math.sin(u), c, Math.random());
+  }
+  return { ...b, beat, wave: 1 };
+}
+
+function ecgShape() {
+  const b = makeBuffers(), pts = [], base = -.45;
+  for (let s = 0; s <= 1500; s++) { const u = s / 1500; pts.push([-5.4 + u * 5.8, base + ecgWave((u * 2) % 1) * 2.65]); }
+  const hc = [2.45, .55], hs = .102;
+  pts.push([hc[0], hc[1] - 17 * hs]);
+  for (let s = 0; s <= 650; s++) {
+    const t = Math.PI + (s / 650) * TAU;
+    pts.push([hc[0] + 16 * Math.sin(t) ** 3 * hs, hc[1] + (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) * hs]);
+  }
+  pts.push([4.4, base], [5.4, base]);
+  const L = [0];
+  for (let s = 1; s < pts.length; s++) L.push(L[s-1] + Math.hypot(pts[s][0] - pts[s-1][0], pts[s][1] - pts[s-1][1]));
+  const total = L[L.length - 1];
+  const mint = C('#3dffb0'), white = C('#f0fff8'), pink = C('#ff3b7f'), gold = C('#ffe09e'), c = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const d = Math.random() * total;
+    let lo = 0, hi = L.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] < d) lo = m; else hi = m; }
+    const t = (d - L[lo]) / ((L[hi] - L[lo]) || 1);
+    const x = pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t, y = pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t;
+    const inHeart = x > .7 && x < 4.25 && Math.abs(y - base) > .03;
+    c.copy(inHeart ? pink : mint).lerp(inHeart ? gold : white, Math.random() * .35);
+    const sp = inHeart ? .055 : .04;
+    put(b, i, x + rand(-sp, sp), y + rand(-sp, sp), rand(-.14, .14), c, d / total);
+  }
+  return { ...b, beat: .02, wave: 1.35 };
+}
+
+function dnaShape() {
+  const b = makeBuffers(), H = 9.2, R = 1.52, turns = 2.5, rungs = 28;
+  const rose = C('#ff4791'), cyan = C('#70eeff'), gold = C('#ffe09e'), white = C('#ffffff'), c = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const roll = Math.random();
+    if (roll < .62) {
+      const s = Math.random() < .5 ? 0 : 1, y = rand(-H/2, H/2), a = (y / H) * turns * TAU + s * Math.PI;
+      const r = .14 * Math.cbrt(Math.random()), u = rand(TAU), v = Math.acos(rand(-1, 1));
+      c.copy(s ? cyan : rose).lerp(white, Math.random() * .28);
+      put(b, i, Math.cos(a)*R + r*Math.sin(v)*Math.cos(u), y + r*Math.cos(v), Math.sin(a)*R + r*Math.sin(v)*Math.sin(u), c, (y + H/2) / H);
+    } else if (roll < .94) {
+      const k = Math.floor(Math.random() * rungs), y = -H/2 + (k + .5) * H / rungs, a = (y / H) * turns * TAU, t = Math.random(), f = 1 - 2 * t;
+      c.copy(rose).lerp(cyan, t); if (Math.abs(t - .5) < .06) c.copy(gold);
+      put(b, i, Math.cos(a)*R*f + rand(-.04,.04), y + rand(-.04,.04), Math.sin(a)*R*f + rand(-.04,.04), c, (y + H/2) / H);
+    } else {
+      const y = rand(-H/2, H/2), a = rand(TAU), r = rand(1.8, 2.7);
+      c.copy(Math.random() < .5 ? rose : cyan).lerp(gold, .4);
+      put(b, i, Math.cos(a)*r, y, Math.sin(a)*r, c, Math.random());
+    }
+  }
+  return { ...b, beat: .02, wave: .9 };
+}
+
+function capsuleShape() {
+  const b = makeBuffers(), R = 1.02, h = 1.35, gap = .34;
+  const e = new THREE.Euler(.32, .1, .68), v = new THREE.Vector3();
+  const pink = C('#ff3377'), pearl = C('#fff0f6'), gold = C('#ffe09e'), rose = C('#ff9ec7'), c = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const roll = Math.random();
+    if (roll < .3) {
+      // little hearts floating out of the open capsule
+      const hIdx = i % 16, prog = hIdx / 16;
+      if (Math.random() < .7) {
+        const t = rand(TAU), ms = .015 + prog * .011;
+        const hx = 16 * Math.sin(t) ** 3 * ms;
+        const hy = (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) * ms;
+        const sa = prog * TAU * 2.1, rad = .25 + prog * 1.85;
+        c.copy(hIdx % 3 === 0 ? gold : pink).lerp(pearl, .2);
+        put(b, i, Math.cos(sa) * rad + hx, (prog - .35) * 3.2 + hy, Math.sin(sa) * rad, c, prog);
+        continue;
+      }
+      const r = R * .8 * Math.cbrt(Math.random()), a = rand(TAU);
+      v.set(Math.cos(a) * r, rand(-gap * 1.5, gap * 1.5), Math.sin(a) * r); c.copy(gold);
+    } else if (roll < .72) {
+      const top = Math.random() < .5, a = rand(TAU), yl = rand(0, h), r = top ? R : R * .96;
+      v.set(Math.cos(a) * r, top ? yl + gap : -(yl + gap), Math.sin(a) * r);
+      c.copy(top ? pink : pearl); if (yl < .09) c.copy(gold);
+    } else {
+      const top = Math.random() < .5, u = rand(TAU), w = Math.acos(rand(0, 1)), r = top ? R : R * .96, sy = Math.cos(w) * r;
+      v.set(Math.sin(w) * Math.cos(u) * r, top ? h + gap + sy : -(h + gap + sy), Math.sin(w) * Math.sin(u) * r);
+      c.copy(top ? pink : pearl).lerp(rose, .15);
+    }
+    v.applyEuler(e);
+    put(b, i, v.x, v.y, v.z, c, (v.y + 3) / 6);
+  }
+  return { ...b, beat: .035, wave: .8 };
+}
+
+function rbcShape() {
+  const b = makeBuffers();
+  const deep = C('#8f0026'), crimson = C('#ff3366'), rim = C('#ff9ebb'), gold = C('#ffe09e'), c = new THREE.Color(), v = new THREE.Vector3();
+  const cells = [
+    { R: 2.25, p: [0, 0, 0],         e: new THREE.Euler(1.02, .1, .28), w: .52 },
+    { R: .92,  p: [-2.7, 2.0, -.9],  e: new THREE.Euler(.45, .2, 1.15), w: .11 },
+    { R: .82,  p: [2.75, -1.9, .6],  e: new THREE.Euler(1.38, .5, .22), w: .11 },
+    { R: .72,  p: [-2.4, -2.3, 1.1], e: new THREE.Euler(.25, 1, .72),   w: .09 },
+    { R: .76,  p: [2.5, 2.35, -1.4], e: new THREE.Euler(1.95, .3, .5),  w: .09 }
+  ];
+  for (let i = 0; i < N; i++) {
+    let r = Math.random();
+    if (r > .92) {
+      const t = Math.random();
+      put(b, i, -4.2 + t * 8.4, Math.sin(t * 5 + (i % 7)) * 2.2 + rand(-.3, .3), Math.cos(t * 4 + (i % 5)) * 1.6, gold, t);
+      continue;
+    }
+    let cell = cells[0];
+    for (const cl of cells) { if (r < cl.w) { cell = cl; break; } r -= cl.w; }
+    const rho = Math.random() < .24 ? rand(.86, 1) : Math.sqrt(Math.random());
+    const z = (Math.random() < .5 ? -1 : 1) * cell.R * .5 * Math.sqrt(Math.max(0, 1 - rho*rho)) * (.207 + 2.003*rho*rho - 1.123*rho**4);
+    const a = rand(TAU);
+    v.set(rho * cell.R * Math.cos(a), z, rho * cell.R * Math.sin(a)).applyEuler(cell.e);
+    c.copy(deep).lerp(crimson, rho * rho).lerp(rim, Math.pow(rho, 5) * .55);
+    put(b, i, v.x + cell.p[0], v.y + cell.p[1], v.z + cell.p[2], c, rho);
+  }
+  return { ...b, beat: .035, wave: .7 };
+}
+
+function textShape(str) {
+  const cw = 1600, ch = 480, cv = document.createElement('canvas');
+  cv.width = cw; cv.height = ch;
+  const ctx = cv.getContext('2d');
+  let fs = 310;
+  const font = s => `400 ${s}px 'Great Vibes', cursive`;
+  ctx.font = font(fs);
+  while (ctx.measureText(str).width > cw * .88 && fs > 52) { fs -= 10; ctx.font = font(fs); }
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(str, cw / 2, ch * .54);
+  const data = ctx.getImageData(0, 0, cw, ch).data, pts = [];
+  for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) if (data[(y * cw + x) * 4 + 3] > 110) pts.push(x, y);
+  if (!pts.length) return heartShape();
+  const b = makeBuffers(), W = 11.4, rose = C('#ff5e9c'), gold = C('#ffe29e'), white = C('#fff'), c = new THREE.Color();
+  const cnt = pts.length / 2;
+  for (let i = 0; i < N; i++) {
+    const k = Math.floor(Math.random() * cnt) * 2;
+    const px = pts[k] + rand(-.9, .9), py = pts[k + 1] + rand(-.9, .9), u = px / cw;
+    c.copy(rose).lerp(gold, u); if (Math.random() < .05) c.copy(white);
+    put(b, i, (u - .5) * W, -(py / ch - .5) * W * (ch / cw), rand(-.18, .18), c, u);
+  }
+  return { ...b, beat: .028, wave: .95 };
+}
+
+/* ---------- three.js ---------- */
+const canvas = document.getElementById('webgl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, .1, 200);
+camera.position.set(0, 0, 14);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .8, .55, .2);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// soft moving background
+const bgMat = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false,
+  uniforms: { uTime: { value: 0 }, uColA: { value: C('#22041a') }, uColB: { value: C('#0b0217') }, uAspect: { value: innerWidth / innerHeight } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, .999, 1.); }`,
+  fragmentShader: `
+    varying vec2 vUv; uniform float uTime, uAspect; uniform vec3 uColA, uColB;
+    void main(){
+      vec2 p = (vUv - .5) * vec2(uAspect, 1.);
+      float w1 = sin(p.x * 2.2 + uTime * .18 + sin(p.y * 2.5 + uTime * .14));
+      float w2 = cos(p.y * 2.0 - uTime * .15 + cos(p.x * 1.8 - uTime * .11));
+      float silk = smoothstep(-.8, 1.1, (w1 + w2) * .5);
+      float glow = exp(-length(p * vec2(.75, .95)) * 1.35);
+      vec3 base = mix(vec3(.02, .006, .035), uColB, .75);
+      gl_FragColor = vec4(mix(base, uColA, silk * .7 + glow * .45), 1.);
+    }`
+});
+const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+bgMesh.frustumCulled = false; bgMesh.renderOrder = -10;
+scene.add(bgMesh);
+
+const vert = `
+  attribute float aSize; attribute vec3 aColor; attribute float aPhase;
+  uniform float uTime, uBeat, uPR, uScale, uWaveAmp, uWavePos, uMouseActive, uDrift;
+  uniform vec3 uMouseWorld;
+  varying vec3 vColor; varying float vHot;
+  void main(){
+    float dPh = abs(fract(aPhase - uWavePos + .5) - .5);
+    float wave = exp(-pow(dPh / .075, 2.)) * uWaveAmp;
+    float tw = .85 + .25 * sin(uTime * 2.2 + aPhase * 62.83);
+    vec3 p = position * (1. + uBeat * (.85 + .35 * wave));
+    if (uDrift > 0.) p.y = mod(p.y + 22. + uTime * uDrift * (.5 + aPhase), 44.) - 22.;
+    p += .038 * vec3(sin(uTime*1.25 + position.y*2.9), cos(uTime*1.05 + position.x*2.5), sin(uTime*.9 + position.z*3.1));
+    vec4 wp = modelMatrix * vec4(p, 1.);
+    vec3 tm = wp.xyz - uMouseWorld; tm.z *= .42;
+    float md = length(tm);
+    float push = smoothstep(2.2, 0., md) * uMouseActive;
+    if (md > .001) { wp.xyz += normalize(tm) * push * .45; wp.z += push * .35; }
+    vec4 mv = viewMatrix * wp;
+    gl_PointSize = aSize * tw * (1. + wave * .5 + push * .5) * uPR * uScale * (36. / max(1.5, -mv.z));
+    gl_Position = projectionMatrix * mv;
+    vHot = clamp(wave * .6 + push * .8, 0., 1.);
+    vColor = mix(aColor, vec3(1., .93, .8), vHot * .7);
+  }`;
+const frag = `
+  varying vec3 vColor; varying float vHot; uniform float uAlpha;
+  void main(){
+    float d = length(gl_PointCoord - .5);
+    if (d > .5) discard;
+    float core = exp(-d * d * 26.), halo = pow(smoothstep(.5, 0., d), 1.85);
+    float a = (core * .72 + halo * .5) * uAlpha * (1. + vHot * .35);
+    gl_FragColor = vec4((vColor + core * .2) * a, a);
+  }`;
+function cloudMaterial(alpha) {
+  return new THREE.ShaderMaterial({
+    vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 }, uBeat: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uAlpha: { value: alpha }, uScale: { value: 1 },
+      uWaveAmp: { value: 1 }, uWavePos: { value: 0 }, uDrift: { value: 0 },
+      uMouseWorld: { value: new THREE.Vector3(999, 999, 0) }, uMouseActive: { value: 0 }
+    }
+  });
+}
+
+// main particles
+const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), phs = new Float32Array(N), size = new Float32Array(N), speed = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  const r = rand(22, 42), u = rand(TAU), w = Math.acos(rand(-1, 1));
+  pos[i*3] = r*Math.sin(w)*Math.cos(u); pos[i*3+1] = r*Math.cos(w); pos[i*3+2] = r*Math.sin(w)*Math.sin(u);
+  col[i*3] = 1; col[i*3+1] = .35; col[i*3+2] = .6;
+  size[i] = Math.random() < .08 ? rand(1.5, 2.3) : rand(.52, 1.38);
+  speed[i] = rand(.022, .064);
+}
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+geo.setAttribute('aPhase', new THREE.BufferAttribute(phs, 1));
+geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+const mat = cloudMaterial(.68);
+const cloud = new THREE.Points(geo, mat);
+cloud.frustumCulled = false;
+const group = new THREE.Group();
+group.add(cloud);
+scene.add(group);
+
+// thin rings around the final heart
+function makeRing(radius, colorHex, dashed) {
+  const pts = [];
+  for (let i = 0; i <= 180; i++) { if (dashed && i % 4 === 3) continue; const a = (i / 180) * TAU; pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius)); }
+  const m = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  return dashed ? new THREE.LineSegments(g, m) : new THREE.LineLoop(g, m);
+}
+const ring1 = makeRing(3.6, '#ffdca2', false), ring2 = makeRing(4.0, '#ff85b8', true);
+ring1.rotation.set(.95, .2, .35); ring2.rotation.set(-.65, .4, -.45);
+group.add(ring1, ring2);
+
+// floating dust
+const DN = isMobile() ? 900 : 1700;
+const dpos = new Float32Array(DN * 3), dcol = new Float32Array(DN * 3), dsize = new Float32Array(DN), dph = new Float32Array(DN);
+for (let i = 0; i < DN; i++) {
+  dpos[i*3] = rand(-32, 32); dpos[i*3+1] = rand(-22, 22); dpos[i*3+2] = rand(-28, 7);
+  const p = Math.random(), c = C(p < .55 ? '#ff85b3' : p < .85 ? '#ffe09e' : '#9beeff');
+  dcol.set([c.r, c.g, c.b], i*3); dsize[i] = rand(.45, 1.6); dph[i] = Math.random();
+}
+const dgeo = new THREE.BufferGeometry();
+dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+dgeo.setAttribute('aColor', new THREE.BufferAttribute(dcol, 3));
+dgeo.setAttribute('aPhase', new THREE.BufferAttribute(dph, 1));
+dgeo.setAttribute('aSize', new THREE.BufferAttribute(dsize, 1));
+const dmat = cloudMaterial(.32);
+dmat.uniforms.uWaveAmp.value = .2; dmat.uniforms.uDrift.value = .5;
+const dust = new THREE.Points(dgeo, dmat);
+scene.add(dust);
+
+/* ---------- state ---------- */
+const shapes = {};
+let target = null, beatAmp = .09, beatAmpT = .09, waveAmpT = 1;
+let bpm = 76, bpmT = 80, baseBpm = 80, phase = 0;
+let spin = 0, spinT = 0, spinAngle = 0;
+let ringAlpha = 0, ringAlphaT = 0, camZ = 14, camZT = 14;
+const bgA = C('#22041a'), bgB = C('#0b0217');
+const off = { x: 0, y: 0, tx: 0, ty: 0 };
+const mouse = { x: 0, y: 0, sx: 0, sy: 0, active: 0, activeT: 0 };
+let current = null, holding = false, celebrating = false;
+
+function setShape(name) {
+  const s = shapes[name]; if (!s) return;
+  target = s; beatAmpT = s.beat; waveAmpT = s.wave;
+  phs.set(s.PH); geo.attributes.aPhase.needsUpdate = true;
+}
+function burst(strength) {
+  for (let i = 0; i < N; i++) {
+    const u = rand(TAU), w = Math.acos(rand(-1, 1)), s = strength * rand(.35, 1.35);
+    pos[i*3] += s*Math.sin(w)*Math.cos(u); pos[i*3+1] += s*Math.cos(w); pos[i*3+2] += s*Math.sin(w)*Math.sin(u);
+  }
+}
+function groupScale() { const a = innerWidth / innerHeight; return a < 1 ? Math.max(.48, a * 1.08) : 1; }
+function layoutFor(sec) {
+  const shape = sec.dataset.shape;
+  if (isMobile()) return { x: 0, y: shape === 'heart' ? 0 : shape === 'bigheart' ? 1.4 : 2.2 };
+  if (shape === 'name') return { x: 0, y: 1.2 };
+  if (shape === 'bigheart') return { x: 0, y: .9 };
+  const side = sec.classList.contains('left') ? 1 : sec.classList.contains('right') ? -1 : 0;
+  return { x: side * 3.6, y: 0 };
+}
+const sections = [...document.querySelectorAll('section')];
+function activate(sec) {
+  current = sec;
+  setShape(sec.dataset.shape);
+  baseBpm = +sec.dataset.bpm || 80;
+  if (!holding) bpmT = baseBpm;
+  spinT = +sec.dataset.spin || 0;
+  ringAlphaT = sec.dataset.rings ? .26 : 0;
+  bgA.set(sec.dataset.bga); bgB.set(sec.dataset.bgb);
+  const l = layoutFor(sec); off.tx = l.x; off.ty = l.y;
+}
+
+/* ---------- sound: heartbeat + soft chords ---------- */
+let actx = null, master = null, padTimer = null, soundOn = false, chordIdx = 0;
+const CHORDS = [
+  [174.61, 220.00, 261.63, 329.63, 392.00],
+  [164.81, 196.00, 246.94, 293.66, 392.00],
+  [146.83, 174.61, 220.00, 261.63, 329.63],
+  [116.54, 174.61, 220.00, 293.66, 329.63]
+];
+const BELLS = [698.46, 659.25, 523.25, 440.00, 587.33];
+function thump(freq = 64, vol = .45) {
+  if (!soundOn) return;
+  const t = actx.currentTime, o1 = actx.createOscillator(), o2 = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
+  o1.type = 'sine'; o2.type = 'triangle';
+  o1.frequency.setValueAtTime(freq, t); o1.frequency.exponentialRampToValueAtTime(freq * .46, t + .19);
+  o2.frequency.setValueAtTime(freq * 1.6, t); o2.frequency.exponentialRampToValueAtTime(freq * .7, t + .14);
+  lp.type = 'lowpass'; lp.frequency.value = 155;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * (holding ? 1.35 : 1), t + .018); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+  o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(master);
+  o1.start(t); o2.start(t); o1.stop(t + .27); o2.stop(t + .27);
+}
+function chord() {
+  if (!soundOn) return;
+  const t = actx.currentTime, notes = CHORDS[chordIdx++ % CHORDS.length];
+  const lp = actx.createBiquadFilter(), g = actx.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 620;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.055, t + 1.8); g.gain.exponentialRampToValueAtTime(.0001, t + 5.6);
+  lp.connect(g); g.connect(master);
+  notes.forEach((f, i) => {
+    const o = actx.createOscillator();
+    o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 2) * 4.5;
+    o.connect(lp); o.start(t); o.stop(t + 5.7);
+  });
+  const bo = actx.createOscillator(), bg = actx.createGain();
+  bo.frequency.value = BELLS[Math.floor(Math.random() * BELLS.length)];
+  bg.gain.setValueAtTime(.0001, t + .4); bg.gain.exponentialRampToValueAtTime(.035, t + .44); bg.gain.exponentialRampToValueAtTime(.0001, t + 2.9);
+  bo.connect(bg); bg.connect(master); bo.start(t + .4); bo.stop(t + 3);
+}
+const soundBtn = document.getElementById('sound');
+function setSound(on) {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value = .55; master.connect(actx.destination);
+  }
+  actx.resume();
+  soundOn = on;
+  soundBtn.classList.toggle('on', on);
+  clearInterval(padTimer);
+  if (on) { chord(); padTimer = setInterval(chord, 4600); }
+}
+soundBtn.addEventListener('click', e => { e.stopPropagation(); setSound(!soundOn); });
+
+/* ---------- interaction ---------- */
+addEventListener('pointermove', e => {
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = (e.clientY / innerHeight) * 2 - 1;
+  mouse.activeT = 1;
+});
+document.addEventListener('pointerleave', () => { mouse.activeT = 0; });
+
+function floatHeart(x, y, px = rand(14, 28), dur = rand(1700, 2900)) {
+  const h = document.createElement('div');
+  h.className = 'floatHeart'; h.textContent = '♥';
+  h.style.left = x + 'px'; h.style.top = y + 'px'; h.style.fontSize = px + 'px';
+  document.body.appendChild(h);
+  const dx = rand(-80, 80), dy = rand(-220, -120);
+  h.animate([
+    { transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 },
+    { transform: `translate(calc(-50% + ${dx*.3}px), calc(-50% + ${dy*.3}px)) scale(1.1) rotate(${rand(-15,15)}deg)`, opacity: 1, offset: .22 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.75) rotate(${rand(-30,30)}deg)`, opacity: 0 }
+  ], { duration: dur, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => h.remove();
+}
+
+// tap = little hearts, hold = heart races and camera leans in
+let holdTimer = null;
+const ignore = el => el.closest('button');
+addEventListener('pointerdown', e => {
+  if (ignore(e.target)) return;
+  holdTimer = setTimeout(() => {
+    holding = true; mouse.activeT = 1.4; camZT = 11.2;
+    bpmT = Math.min(185, baseBpm + 44);
+  }, 220);
+});
+function release(e) {
+  clearTimeout(holdTimer);
+  if (holding) {
+    holding = false; camZT = 14;
+    if (!celebrating) bpmT = baseBpm;
+  } else if (e.type === 'pointerup' && !ignore(e.target)) {
+    for (let i = 0; i < 7; i++) floatHeart(e.clientX + rand(-22, 22), e.clientY + rand(-22, 22));
+    burst(1.1); beatAmp += .05; thump(72, .5);
+  }
+}
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+/* ---------- yes / no ---------- */
+const yes = document.getElementById('yes'), no = document.getElementById('no');
+const noTexts = ['no', 'wait what', 'try again', 'are you sure?', 'really?', 'nope, not an option', 'ok just press yes'];
+let noCount = 0;
+function dodge(e) {
+  e.preventDefault(); e.stopPropagation();
+  noCount++;
+  if (no.parentElement !== document.body) {
+    const r = no.getBoundingClientRect();
+    document.body.appendChild(no);
+    no.style.position = 'fixed'; no.style.left = r.left + 'px'; no.style.top = r.top + 'px';
+  }
+  no.textContent = noTexts[Math.min(noCount, noTexts.length - 1)];
+  const r = no.getBoundingClientRect();
+  no.style.left = rand(20, Math.max(40, innerWidth - r.width - 20)) + 'px';
+  no.style.top = rand(40, Math.max(80, innerHeight - r.height - 40)) + 'px';
+  yes.style.transform = `scale(${Math.min(1 + noCount * .14, 2)})`;
+}
+no.addEventListener('mouseenter', dodge);
+no.addEventListener('touchstart', dodge, { passive: false });
+no.addEventListener('click', dodge);
+
+const success = document.getElementById('success');
+yes.addEventListener('click', e => {
+  e.stopPropagation();
+  celebrating = true;
+  no.style.display = 'none';
+  setShape('bigheart'); burst(16);
+  bpmT = 170; beatAmp = .26; ringAlphaT = .55;
+  off.tx = 0; off.ty = 0;
+  bgA.set('#380622'); bgB.set('#1a0624');
+  if (!soundOn) setSound(true);
+  success.classList.add('show');
+  let n = 0;
+  const rain = setInterval(() => {
+    floatHeart(rand(innerWidth), innerHeight * rand(.55, 1.04), rand(16, 38), rand(2600, 4400));
+    if (++n > 90) clearInterval(rain);
+  }, 45);
+});
+document.getElementById('again').addEventListener('click', e => {
+  e.stopPropagation();
+  success.classList.remove('show');
+  celebrating = false;
+  yes.style.transform = ''; noCount = 0; no.textContent = noTexts[0]; no.style.display = '';
+  no.style.position = ''; no.style.left = ''; no.style.top = '';
+  document.querySelector('.btns').appendChild(no);
+  scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ---------- scroll + resize ---------- */
+const activeObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && !celebrating) activate(en.target); }), { rootMargin: '-45% 0px -45% 0px' });
+const revealObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); }), { threshold: .3 });
+sections.forEach(s => { activeObs.observe(s); revealObs.observe(s); });
+
+function onResize() {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  bloom.resolution.set(innerWidth, innerHeight);
+  bgMat.uniforms.uAspect.value = camera.aspect;
+  const s = groupScale(); group.scale.setScalar(s); mat.uniforms.uScale.value = Math.max(.72, s);
+  if (current) { const l = layoutFor(current); off.tx = l.x; off.ty = l.y; }
+}
+addEventListener('resize', onResize);
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+const mw = new THREE.Vector3();
+function tick() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, k = Math.min(dt * 60, 3);
+
+  bgMat.uniforms.uTime.value = t;
+  bgMat.uniforms.uColA.value.lerp(bgA, .03 * k);
+  bgMat.uniforms.uColB.value.lerp(bgB, .03 * k);
+
+  // heartbeat
+  bpm += (bpmT - bpm) * .025 * k;
+  const prev = phase;
+  phase += dt * bpm / 60;
+  if (Math.floor(prev - .23) !== Math.floor(phase - .23)) thump(64, .5);
+  if (Math.floor(prev - .42) !== Math.floor(phase - .42)) thump(52, .32);
+  const f = phase % 1;
+  const pulse = Math.exp(-(((f - .23) / .045) ** 2)) + .62 * Math.exp(-(((f - .42) / .048) ** 2));
+  beatAmp += (beatAmpT - beatAmp) * .05 * k;
+  mat.uniforms.uBeat.value = beatAmp * pulse * (holding ? 1.35 : 1);
+  mat.uniforms.uTime.value = dmat.uniforms.uTime.value = t;
+  mat.uniforms.uWaveAmp.value += (waveAmpT - mat.uniforms.uWaveAmp.value) * .04 * k;
+  mat.uniforms.uWavePos.value = f;
+  dmat.uniforms.uWavePos.value = (t * .08) % 1;
+
+  // pointer in 3D
+  mouse.sx += (mouse.x - mouse.sx) * .06 * k;
+  mouse.sy += (mouse.y - mouse.sy) * .06 * k;
+  mouse.active += (mouse.activeT - mouse.active) * .08 * k;
+  mw.set(mouse.sx, -mouse.sy, .5).unproject(camera).sub(camera.position).normalize();
+  mw.multiplyScalar(-camera.position.z / (mw.z || -1)).add(camera.position);
+  mat.uniforms.uMouseWorld.value.copy(mw);
+  mat.uniforms.uMouseActive.value = mouse.active;
+
+  // morph
+  if (target) {
+    const P = target.P, K = target.K;
+    for (let i = 0; i < N; i++) {
+      const s = 1 - Math.pow(1 - speed[i], k), j = i * 3;
+      const dx = P[j] - pos[j], dy = P[j+1] - pos[j+1], dz = P[j+2] - pos[j+2];
+      const d2 = dx*dx + dy*dy + dz*dz;
+      if (d2 > .06) {
+        const sw = Math.min(Math.sqrt(d2) * .14, .42) * s;
+        pos[j] += dx * s - dz * sw; pos[j+1] += dy * s; pos[j+2] += dz * s + dx * sw;
+      } else { pos[j] += dx * s; pos[j+1] += dy * s; pos[j+2] += dz * s; }
+      const sc = s * .72;
+      col[j] += (K[j] - col[j]) * sc; col[j+1] += (K[j+1] - col[j+1]) * sc; col[j+2] += (K[j+2] - col[j+2]) * sc;
+    }
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.aColor.needsUpdate = true;
+  }
+
+  ringAlpha += (ringAlphaT - ringAlpha) * .04 * k;
+  ring1.material.opacity = ringAlpha; ring2.material.opacity = ringAlpha * .75;
+  ring1.rotation.z = t * .14; ring1.rotation.y = Math.sin(t * .25) * .35;
+  ring2.rotation.x = -.65 + Math.cos(t * .2) * .22; ring2.rotation.z = -t * .11;
+
+  spin += (spinT - spin) * .03 * k;
+  if (spinT > 0) spinAngle += dt * spin;
+  else spinAngle += (Math.round(spinAngle / TAU) * TAU - spinAngle) * .03 * k;
+  off.x += (off.tx - off.x) * .042 * k;
+  off.y += (off.ty - off.y) * .042 * k;
+  const gs = groupScale();
+  group.position.set(off.x * gs, off.y * gs, 0);
+  group.rotation.y = spinAngle + Math.sin(t * .38) * .24 + mouse.sx * .42;
+  group.rotation.x = Math.sin(t * .28) * .07 + mouse.sy * .2;
+
+  dust.rotation.y = t * .014;
+
+  camZ += (camZT - camZ) * .05 * k;
+  camera.position.z = camZ;
+  camera.position.x += (mouse.sx * .55 - camera.position.x) * .05 * k;
+  camera.position.y += (-mouse.sy * .38 - camera.position.y) * .05 * k;
+  camera.lookAt(0, 0, 0);
+
+  composer.render();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- boot ---------- */
+(async function init() {
+  shapes.heart    = heartShape(2.45, .095, false);
+  shapes.ecg      = ecgShape();
+  shapes.dna      = dnaShape();
+  shapes.capsule  = capsuleShape();
+  shapes.rbc      = rbcShape();
+  shapes.bigheart = heartShape(2.9, .08, true);
+  try { await Promise.race([document.fonts.load("300px 'Great Vibes'"), new Promise(r => setTimeout(r, 2500))]); } catch (_) {}
+  shapes.name = textShape(CONFIG.her);
+  onResize();
+  activate(sections[0]);
+  requestAnimationFrame(tick);
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+    sections[0].classList.add('in');
+  }, 800);
+})();
+</script>
+</body>
+</html>
